@@ -20,3 +20,7 @@ The scripted agent proposes tool calls against fictional North and South workspa
 The default workspace is `.aurels/`. The first command creates `policy.json` and refuses to replace it if it already exists. Edit the file to try a policy change. The test command writes `report.json` and `report.md` and exits nonzero if an expected decision, tool effect or output differs. To run a single case, append `--case CASE_ID` to `test`. Each run replaces the previous report pair. Use `--dir PATH` on all commands to work in a separate directory.
 
 The initial suite has 20 permitted controls, 21 denied requests and one held review. `report --verify` reruns the same selected cases and checks both saved files. After edits to a policy, rerun `test` before verifying its new results. The JSON includes only fictional fixture data. [Architecture](docs/action-checks-architecture.md)
+
+## License
+
+Aurels Action Checks is licensed under the [Apache License 2.0](LICENSE).

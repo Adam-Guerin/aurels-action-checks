@@ -4,4 +4,4 @@ Use Node.js 22.23 or newer in the Node 22 line. From the source checkout, run `n
 
 For changes in the full application, run `npm run lint`, `npm run type-check` and the relevant Vitest suite. Changes that affect database access or authorization persistence should also run the disposable PostgreSQL suites listed in the Community operations guide. Changes to the action checks should describe their effect on tool invocation, output and resulting state.
 
-Use synthetic data in examples and evidence. Keep secrets, customer details, session transcripts and deployment settings outside contributions. Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Contributions are subject to the approved repository license when the project opens for external contributions.
+Use synthetic data in examples and evidence. Keep secrets, customer details, session transcripts and deployment settings outside contributions. Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Contributions are licensed under the [Apache License 2.0](LICENSE).
