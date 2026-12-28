@@ -1,0 +1,67 @@
+name: Aurels action checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run test:action-checks
+      - run: npm run aurels -- init
+      - run: npm run aurels -- test
+      - run: npm run aurels -- report --verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-crm-evidence
+          path: |
+            .aurels/report.json
+            .aurels/report.md
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install checksum-verified Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=8.30.0
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$release/$archive"
+          printf '%s  %s\n' '79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e' "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+      - name: Scan changed history or all refs for a release review
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base="${PR_BASE:-$PUSH_BEFORE}"
+          if [[ -n "$base" && "$base" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "$base^{commit}"; then
+            "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="$base..HEAD"
+          else
+            "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all"
+          fi
